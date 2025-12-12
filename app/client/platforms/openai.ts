@@ -107,6 +107,12 @@ export class ChatGPTApi implements LLMApi {
     if (baseUrl.endsWith("/")) {
       baseUrl = baseUrl.slice(0, baseUrl.length - 1);
     }
+
+    // Poe's OpenAI-compatible base_url is commonly configured as `https://api.poe.com/v1`.
+    // Our internal `OpenaiPath.*` already includes the `v1/` prefix, so avoid `/v1/v1/...`.
+    if (baseUrl.endsWith("/v1") && path.startsWith("v1/")) {
+      baseUrl = baseUrl.slice(0, -3);
+    }
     if (
       !baseUrl.startsWith("http") &&
       !isAzure &&
@@ -195,12 +201,13 @@ export class ChatGPTApi implements LLMApi {
 
     let requestPayload: RequestPayload | DalleRequestPayload;
 
-    const isDalle3 = _isDalle3(options.config.model);
+    const modelNameLower = options.config.model.toLowerCase();
+    const isDalle3 = _isDalle3(modelNameLower);
     const isO1OrO3 =
-      options.config.model.startsWith("o1") ||
-      options.config.model.startsWith("o3") ||
-      options.config.model.startsWith("o4-mini");
-    const isGpt5 =  options.config.model.startsWith("gpt-5");
+      modelNameLower.startsWith("o1") ||
+      modelNameLower.startsWith("o3") ||
+      modelNameLower.startsWith("o4-mini");
+    const isGpt5 = modelNameLower.startsWith("gpt-5");
     if (isDalle3) {
       const prompt = getMessageTextContent(
         options.messages.slice(-1)?.pop() as any,
@@ -508,7 +515,10 @@ export class ChatGPTApi implements LLMApi {
 
     const resJson = (await res.json()) as OpenAIListModelResponse;
     const chatModels = resJson.data?.filter(
-      (m) => m.id.startsWith("gpt-") || m.id.startsWith("chatgpt-"),
+      (m) => {
+        const id = (m.id ?? "").toLowerCase();
+        return id.startsWith("gpt-") || id.startsWith("chatgpt-");
+      },
     );
     console.log("[Models]", chatModels);
 
