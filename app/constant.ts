@@ -11,7 +11,9 @@ export const RUNTIME_CONFIG_DOM = "danger-runtime-config";
 
 export const STABILITY_BASE_URL = "https://api.stability.ai";
 
-export const OPENAI_BASE_URL = "https://api.openai.com";
+// Poe OpenAI-compatible API base URL (note: includes `/v1`)
+// Docs: https://creator.poe.com/docs/external-applications/openai-compatible-api
+export const OPENAI_BASE_URL = "https://api.poe.com/v1";
 export const ANTHROPIC_BASE_URL = "https://api.anthropic.com";
 
 export const GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/";
@@ -477,68 +479,49 @@ export const DEFAULT_TTS_VOICES = [
 
 export const VISION_MODEL_REGEXES = [
   /vision/,
-  /gpt-4o/,
-  /gpt-4\.1/,
-  /claude.*[34]/,
-  /gemini-1\.5/,
-  /gemini-exp/,
-  /gemini-2\.[05]/,
+  /gpt-4o/i,
+  /gpt-4\.1/i,
+  /claude.*[34]/i,
+  /gemini-1\.5/i,
+  /gemini-exp/i,
+  /gemini-2\.[05]/i,
   /learnlm/,
   /qwen-vl/,
   /qwen2-vl/,
-  /gpt-4-turbo(?!.*preview)/,
+  /gpt-4-turbo(?!.*preview)/i,
   /^dall-e-3$/,
   /glm-4v/,
   /vl/i,
   /o3/,
   /o4-mini/,
   /grok-4/i,
-  /gpt-5/
+  /gpt-5/i,
 ];
 
 export const EXCLUDE_VISION_MODEL_REGEXES = [/claude-3-5-haiku-20241022/];
 
+// Poe provides an OpenAI-compatible API with many models/bots. We treat Poe as the
+// "OpenAI" provider in the UI/backend for compatibility, but default models are Poe models.
+//
+// You can still add/override models via CUSTOM_MODELS / Settings -> Custom Models.
 const openaiModels = [
-  // As of July 2024, gpt-4o-mini should be used in place of gpt-3.5-turbo,
-  // as it is cheaper, more capable, multimodal, and just as fast. gpt-3.5-turbo is still available for use in the API.
-  "gpt-3.5-turbo",
-  "gpt-3.5-turbo-1106",
-  "gpt-3.5-turbo-0125",
-  "gpt-4",
-  "gpt-4-0613",
-  "gpt-4-32k",
-  "gpt-4-32k-0613",
-  "gpt-4-turbo",
-  "gpt-4-turbo-preview",
-  "gpt-4.1",
-  "gpt-4.1-2025-04-14",
-  "gpt-4.1-mini",
-  "gpt-4.1-mini-2025-04-14",
-  "gpt-4.1-nano",
-  "gpt-4.1-nano-2025-04-14",
-  "gpt-4.5-preview",
-  "gpt-4.5-preview-2025-02-27",
-  "gpt-5-chat",
-  "gpt-5-mini",
-  "gpt-5-nano",
-  "gpt-5",
-  "gpt-5-chat-2025-01-01-preview",
-  "gpt-4o",
-  "gpt-4o-2024-05-13",
-  "gpt-4o-2024-08-06",
-  "gpt-4o-2024-11-20",
-  "chatgpt-4o-latest",
-  "gpt-4o-mini",
-  "gpt-4o-mini-2024-07-18",
-  "gpt-4-vision-preview",
-  "gpt-4-turbo-2024-04-09",
-  "gpt-4-1106-preview",
-  "dall-e-3",
-  "o1-mini",
-  "o1-preview",
-  "o3-mini",
-  "o3",
-  "o4-mini",
+  // Default order (can be adjusted via custom model ordering rules)
+  "GPT-5.1-Instant",
+  "GPT-5",
+  "Claude-Opus-4.1",
+  "Claude-Sonnet-4",
+  "Gemini-2.5-Pro",
+  "Llama-3.1-405B",
+  "Grok-4",
+
+  // Additional commonly used models (examples from Poe docs / popular picks)
+  "GPT-4o",
+  "GPT-4o-mini",
+  "Claude-3.5-Sonnet",
+  "Claude-3.5-Haiku",
+  "Gemini-2.0-Flash",
+  "DeepSeek-R1",
+  "DeepSeek-V3",
 ];
 
 const googleModels = [
